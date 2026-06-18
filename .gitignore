@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.env
+.venv/
+venv/
+env/
+
+# Waymo raw data and large derived tables
+data/raw/
+data/processed*/
+*.tfrecord
+*.tfrecord-*
+*.parquet
+
+# Local outputs are ignored by default. Re-include only curated paper-ready files.
+outputs/*
+!outputs/paper_ready_results_methods.md
+!outputs/paper_ready_main_results_table.csv
+!outputs/paper_ready_paired_scenario_table.csv
+!outputs/scenario_aware_modeling_summary.md
+!outputs/current_research_direction.md
+!outputs/audit_quality_filter_120shards/
+outputs/audit_quality_filter_120shards/*
+!outputs/audit_quality_filter_120shards/audit_quality_filter_results_summary.md
+!outputs/audit_freeway_av_proxy_120shards_50/
+outputs/audit_freeway_av_proxy_120shards_50/*
+!outputs/audit_freeway_av_proxy_120shards_50/expanded_manual_precision_summary.md
+!outputs/scenario_aware_primary_120shards/
+outputs/scenario_aware_primary_120shards/*
+!outputs/scenario_aware_primary_120shards/scenario_aware_summary.md
+!outputs/scenario_aware_manual_uncertain_excluded_120shards/
+outputs/scenario_aware_manual_uncertain_excluded_120shards/*
+!outputs/scenario_aware_manual_uncertain_excluded_120shards/scenario_aware_summary.md
+!outputs/scenario_aware_auto_quality_filtered_120shards/
+outputs/scenario_aware_auto_quality_filtered_120shards/*
+!outputs/scenario_aware_auto_quality_filtered_120shards/scenario_aware_summary.md
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

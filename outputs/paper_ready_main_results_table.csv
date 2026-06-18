@@ -1,0 +1,12 @@
+﻿analysis_tier,outcome,av_proxy_n,hv_hv_n,relative_change,clustered_95_ci,clustered_p,interpretation
+Primary freeway-only,Mean time headway,121,1730,+7.02%,"[-2.90%, +16.94%]",0.164,"Directionally higher, not statistically robust"
+Primary freeway-only,Mean spacing,121,1730,+5.05%,"[-6.06%, +16.15%]",0.37,Not statistically robust
+Primary freeway-only,Spacing variability (std_spacing),121,1730,+27.25%,"[+6.78%, +47.72%]",0.009,Main robust signal
+Primary freeway-only,95th-percentile smoothed acceleration,121,1717,+1.99%,"[-9.44%, +13.41%]",0.731,No stable effect
+Primary freeway-only,Mean smoothed deceleration,120,1725,-1.00%,"[-10.65%, +8.66%]",0.839,No stable effect
+Manual-audit sensitivity,Mean time headway,99,1730,+3.23%,"[-7.71%, +14.17%]",0.56,Effect weakens after manual uncertainty exclusion
+Manual-audit sensitivity,Mean spacing,99,1730,+5.04%,"[-8.02%, +18.10%]",0.447,Not statistically robust
+Manual-audit sensitivity,Spacing variability (std_spacing),99,1730,+23.88%,"[+0.72%, +47.05%]",0.043,"Positive signal remains, but weaker"
+Automated stress test,Mean time headway,60,1730,-9.43%,"[-20.80%, +1.94%]",0.103,Reverses under strict filtering
+Automated stress test,Mean spacing,60,1730,-16.91%,"[-29.85%, -3.97%]",0.011,Sensitive to large-gap/weak-coupling events
+Automated stress test,Spacing variability (std_spacing),60,1730,+24.98%,"[-8.22%, +58.18%]",0.139,"Direction remains positive, but not significant"

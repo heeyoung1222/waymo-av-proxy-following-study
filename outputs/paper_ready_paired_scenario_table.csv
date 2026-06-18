@@ -1,0 +1,10 @@
+﻿analysis_tier,outcome,paired_scenario_n,within_scenario_relative_change,bootstrap_95_ci,paired_t_p
+Primary freeway-only,Mean time headway,97,+14.33%,"[+4.94%, +23.99%]",0.005
+Primary freeway-only,Mean spacing,97,-4.34%,"[-14.08%, +6.52%]",0.188
+Primary freeway-only,Spacing variability (std_spacing),97,+25.89%,"[+5.70%, +48.63%]",0.022
+Manual-audit sensitivity,Mean time headway,84,+11.44%,"[+1.12%, +22.12%]",0.059
+Manual-audit sensitivity,Mean spacing,84,-2.83%,"[-13.71%, +9.26%]",0.288
+Manual-audit sensitivity,Spacing variability (std_spacing),84,+24.24%,"[+1.98%, +50.42%]",0.087
+Automated stress test,Mean time headway,52,-3.82%,"[-14.86%, +8.62%]",0.371
+Automated stress test,Mean spacing,52,-18.95%,"[-30.10%, -6.46%]",0.003
+Automated stress test,Spacing variability (std_spacing),52,+10.49%,"[-10.99%, +34.50%]",0.273

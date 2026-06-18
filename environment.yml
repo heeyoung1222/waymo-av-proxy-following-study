@@ -1,0 +1,13 @@
+name: av-mv-following
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - pandas
+  - pyarrow
+  - matplotlib
+  - scipy
+  - pip:
+      - protobuf
