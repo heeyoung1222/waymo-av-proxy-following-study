@@ -1,210 +1,47 @@
-# AV-MV Following Behavior Study
+# Waymo AV-proxy 선행차에 대한 차량 추종 행동
 
-This repository studies whether human-driven vehicles (HVs) show different freeway car-following behavior when following an autonomous-vehicle proxy leader.
+Waymo 자율주행 수집 차량을 앞차로 따라가는 경우와 일반 주변 차량을 따라가는 경우의 고속도로 추종 행동을 비교하는 관찰 연구입니다.
 
-The analysis uses the Waymo Open Motion Dataset and compares:
+[자료 안내](docs/guide/README.md) · [기존 상세 문서와 개발 이력](docs/guide/history.md)
 
-| Group | Definition |
-| --- | --- |
-| `HV-following-AV-proxy` | A surrounding HV follows the Waymo self-driving car / ego vehicle. |
-| `HV-following-HV` | A surrounding HV follows another non-ego vehicle. |
+## 프로젝트 요약
 
-The Waymo ego vehicle is used as an **AV proxy** because the dataset does not provide a general label for every autonomous vehicle in the scene. Results should therefore be interpreted as AV-proxy following behavior, not as a complete measure of all AV-following interactions.
+| 항목 | 내용 |
+|---|---|
+| 데이터 | Waymo Open Motion Dataset, 현재 분석 120개 shard |
+| 집단 | HV-following-AV-proxy와 HV-following-HV |
+| 핵심 결과 | 평균 간격·시간차의 증가보다 간격 변동성 증가가 더 일관된 신호 |
+| 해석 | Waymo ego를 AV 대리 지표로 사용하며 인과 효과로 단정하지 않음 |
 
-## Main Finding
+## 주요 결과
 
-In the current 120-shard freeway-only analysis:
+| 결과 변수 | AV-proxy 상대 변화 | 군집 95% 구간 | p-value |
+|---|---:|---|---:|
+| 평균 시간차 | +7.02% | −2.90%~+16.94% | 0.164 |
+| 평균 간격 | +5.05% | −6.06%~+16.15% | 0.370 |
+| 간격 변동성 | +27.25% | +6.78%~+47.72% | 0.009 |
 
-- Mean time headway is not robustly higher behind AV-proxy leaders.
-- Mean spacing is not robustly higher behind AV-proxy leaders.
-- Acceleration and deceleration effects are not stable.
-- The most consistent signal is **higher spacing variability** behind AV-proxy leaders.
+시나리오 단위 의존성을 고려한 기존 분석의 요약입니다. 평균 간격 증가를 확정하는 결과로 읽을 수는 없습니다.
 
-Primary scenario-clustered result:
+## 분석 흐름
 
-| Outcome | AV-proxy relative change | Clustered 95% CI | p-value |
-| --- | ---: | ---: | ---: |
-| Mean time headway | +7.02% | [-2.90%, +16.94%] | 0.164 |
-| Mean spacing | +5.05% | [-6.06%, +16.15%] | 0.370 |
-| Spacing variability (`std_spacing`) | +27.25% | [+6.78%, +47.72%] | 0.009 |
+1. TFRecord에서 차선 기반 추종 이벤트를 추출합니다.
+2. 고속도로 조건을 적용하고 이벤트별 지표를 계산합니다.
+3. 시나리오 군집 및 같은 시나리오 안의 비교를 수행합니다.
+4. 수동 검수와 품질 조건을 바꿔 결과의 민감도를 확인합니다.
 
-Short interpretation:
+## 재현과 한계
 
-> The current Waymo freeway sample does not directly replicate a robust increase in average following distance behind AVs. Instead, the strongest evidence is that HVs following AV-proxy leaders show more variable spacing.
+Waymo 이용 조건을 수락하고 원본 TFRecord를 별도로 내려받습니다. 환경 설치와 기존 재현 명령은 문서 폴더에서 확인합니다. Waymo ego는 모든 자율주행차를 나타내는 레이블이 아니며, 뒤차 운전자가 앞차를 자율주행차로 인식했는지는 알 수 없습니다.
 
-## Repository Structure
+## 자료와 코드
 
-```text
-AV_MV_following_study/
-  docs/
-    paper_outline.md
-    research_questions_and_hypotheses.md
-  scripts/
-    extract_following_events.py
-    analyze_following_events.py
-    scenario_clustered_analysis.py
-    apply_audit_quality_filter.py
-    create_event_audit_plots.py
-    create_expanded_manual_audit.py
-  outputs/
-    paper_ready_results_methods.md
-    paper_ready_main_results_table.csv
-    paper_ready_paired_scenario_table.csv
-    scenario_aware_modeling_summary.md
-  data/
-    raw/          # Local Waymo TFRecord files. Not tracked by git.
-    processed*/   # Local extracted tables. Large files are not tracked by git.
-  generated/
-    waymo_open_dataset/protos/  # Locally generated protobuf parsers.
-```
-
-## Data
-
-This project requires Waymo Open Motion Dataset scenario TFRecord files.
-
-Download the data from Waymo after accepting the license:
-
-[Waymo Open Dataset download page](https://waymo.com/open/download/)
-
-Place TFRecord files locally under:
-
-```text
-data/raw/
-```
-
-Raw Waymo files are not included in this repository and should not be uploaded to GitHub.
-
-## Environment
-
-Create the conda environment:
-
-```powershell
-conda env create -f environment.yml
-conda activate av-mv-following
-```
-
-Or install the required packages manually:
-
-```powershell
-pip install -r requirements.txt
-```
-
-The extraction pipeline uses locally generated Waymo protobuf parsers in `generated/`, so TensorFlow and the official `waymo-open-dataset` Python wheel are not required for this repository's core scripts.
-
-## Reproduce the Pipeline
-
-The commands below assume PowerShell on Windows and Waymo Motion TFRecord files in `data/raw/`.
-
-### 1. Verify TFRecord Files
-
-```powershell
-python scripts/check_waymo_tfrecord.py --input "data/raw/*.tfrecord*"
-```
-
-### 2. Extract Lane-Based Following Events
-
-For a small smoke test:
-
-```powershell
-python scripts/extract_following_events.py `
-  --input "data/raw/*.tfrecord*" `
-  --output-dir "data/processed_test" `
-  --max-scenarios 20 `
-  --matching-method lane
-```
-
-For the current 120-shard analysis, the project used lane-based matching, freeway filtering, and event-level aggregation. The main extracted event file is:
-
-```text
-data/processed_freeway_lane_120shards/following_events_lane_type_1.csv
-```
-
-### 3. Run Event-Level Statistical Analysis
-
-```powershell
-python scripts/analyze_following_events.py `
-  --events "data/processed_freeway_lane_120shards/following_events_lane_type_1.csv" `
-  --output-dir "outputs/analysis_freeway_lane_type_1_120shards" `
-  --n-bootstrap 2000 `
-  --seed 42
-```
-
-### 4. Run Scenario-Aware Analysis
-
-```powershell
-python scripts/scenario_clustered_analysis.py `
-  --events "data/processed_freeway_lane_120shards/following_events_lane_type_1.csv" `
-  --output-dir "outputs/scenario_aware_primary_120shards" `
-  --label "primary_all_121" `
-  --n-bootstrap 2000 `
-  --seed 42
-```
-
-This step estimates event-level OLS models with standard errors clustered by `scenario_id`, and also runs paired within-scenario comparisons.
-
-### 5. Manual Audit and Sensitivity Checks
-
-Create audit plots for AV-proxy events:
-
-```powershell
-python scripts/create_expanded_manual_audit.py `
-  --events "data/processed_freeway_lane_120shards/following_events_lane_type_1.csv" `
-  --observations "data/processed_freeway_lane_120shards/following_observations.parquet" `
-  --existing-labels "outputs/audit_freeway_av_proxy_120shards/manual_labels.csv" `
-  --output-dir "outputs/audit_freeway_av_proxy_120shards_50" `
-  --n 50 `
-  --seed 20260618
-```
-
-Apply audit-informed quality flags:
-
-```powershell
-python scripts/apply_audit_quality_filter.py `
-  --events "data/processed_freeway_lane_120shards/following_events_lane_type_1.csv" `
-  --observations "data/processed_freeway_lane_120shards/following_observations.parquet" `
-  --output-dir "outputs/audit_quality_filter_120shards"
-```
-
-## Current Analysis Sample
-
-| Analysis tier | Total events | HV-HV events | AV-proxy events | Scenarios |
-| --- | ---: | ---: | ---: | ---: |
-| Primary freeway-only | 1,851 | 1,730 | 121 | 137 |
-| Manual-audit sensitivity | 1,829 | 1,730 | 99 | 137 |
-| Automated stress test | 1,790 | 1,730 | 60 | 135 |
-
-Manual audit summary:
-
-| Label | Count |
-| --- | ---: |
-| accept | 28 |
-| uncertain | 22 |
-| reject | 0 |
-
-No confirmed false positives were found in the 50-event expanded audit, but many AV-proxy events were behaviorally ambiguous.
-
-## Paper-Ready Documents
-
-The main writing artifacts are:
-
-- `docs/research_questions_and_hypotheses.md`
-- `docs/paper_outline.md`
-- `outputs/paper_ready_results_methods.md`
-- `outputs/scenario_aware_modeling_summary.md`
-
-Paper-ready result tables:
-
-- `outputs/paper_ready_main_results_table.csv`
-- `outputs/paper_ready_paired_scenario_table.csv`
-
-## Limitations
-
-- The Waymo SDC/ego vehicle is an AV proxy, not a complete label for all AVs.
-- The analysis is observational and cannot prove that a human driver perceived the leader as an AV.
-- The freeway-only filter improves comparability with prior freeway-focused work but reduces sample size.
-- Some following events are behaviorally ambiguous even when they are not extraction errors.
-- The current results are based on 120 Waymo Motion shards; expanding the sample may change estimates.
-
-## License and Data Note
-
-This repository does not redistribute Waymo data. Users must download Waymo Open Dataset files directly and comply with Waymo's license terms.
+| 바로가기 | 용도 |
+|---|---|
+| [outputs/paper_ready_results_methods.md](<outputs/paper_ready_results_methods.md>) | 연구 결과와 방법 |
+| [outputs/paper_ready_main_results_table.csv](<outputs/paper_ready_main_results_table.csv>) | 주요 결과표 |
+| [outputs/scenario_aware_primary_120shards/scenario_aware_summary.md](<outputs/scenario_aware_primary_120shards/scenario_aware_summary.md>) | 시나리오 군집 분석 |
+| [outputs/audit_freeway_av_proxy_120shards_50/expanded_manual_precision_summary.md](<outputs/audit_freeway_av_proxy_120shards_50/expanded_manual_precision_summary.md>) | 수동 검수 |
+| [download_waymo_sample_guide.md](<download_waymo_sample_guide.md>) | 데이터 준비 |
+| [environment.yml](<environment.yml>) | Conda 환경 |
+| [THIRD_PARTY_NOTICES.md](<THIRD_PARTY_NOTICES.md>) | 외부 구성요소 |
